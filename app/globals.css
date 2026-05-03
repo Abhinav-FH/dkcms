@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ * CRITICAL: Force light mode for the entire app.
+ *
+ * Problem: Next.js 14 + Tailwind inject CSS variables (--background, --foreground)
+ * that automatically switch to dark values when the OS is in dark mode.
+ * This makes the downloaded app appear with a dark background even though
+ * the design uses explicit white/light colors.
+ *
+ * Fix: Explicitly hardcode all CSS variables and body/html colors.
+ * The landing page sections use inline backgroundColor="#07090c" for their
+ * own dark aesthetic, so they are unaffected by this.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+/* 1. Kill the Next.js default CSS vars that cause dark backgrounds */
+:root {
+  /* Override Next.js/Tailwind dark-aware variables */
+  --background: #ffffff !important;
+  --foreground: #111827 !important;
+
+  /* Explicitly declare light color-scheme so browser uses light scrollbars, inputs, etc. */
+  color-scheme: light !important;
+}
+
+/* 2. Even if somehow .dark gets set, keep the app white */
+html.dark,
+:root.dark {
+  --background: #ffffff !important;
+  --foreground: #111827 !important;
+  color-scheme: light !important;
+}
+
+/* 3. Nuclear option: force background on html and body regardless of OS preference */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #ffffff !important;
+    --foreground: #111827 !important;
+    color-scheme: light !important;
+  }
+  html {
+    background-color: #ffffff !important;
+  }
+  body {
+    background-color: #f9fafb !important;
+    color: #111827 !important;
+  }
+}
+
+/* 4. Base layer styles */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    background-color: #ffffff;
+    /* Prevent OS dark mode from flipping the background */
+    color-scheme: light;
+  }
+
+  body {
+    background-color: #f9fafb;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+}
+
+/* 5. Scrollbar styling */
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 5px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #d1d5db;
+    border-radius: 3px;
+  }
+
+  /* Landing page dark sections — these use inline styles so they're fine,
+     but this class is available if needed */
+  .landing-dark {
+    background-color: #07090c;
+    color: #e8edf5;
+  }
+
+  /* Blue gradient text */
+  .text-gradient-blue {
+    background: linear-gradient(135deg, #4a9eff, #a8d4ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
